@@ -1,5 +1,6 @@
 // @ts-check
 const fs = require("node:fs/promises");
+const path = require("node:path");
 const { test, expect } = require("@playwright/test");
 
 /** Setea una regla (llave = regex, valor = reemplazo) en la fila `index`. */
@@ -177,5 +178,67 @@ test.describe("persistencia cifrada", () => {
     await setRule(page, 0, "Juan", "SUJETO_1");
     const raw = await page.evaluate(() => sessionStorage.getItem("clean_tool_state"));
     expect(raw).toBeNull();
+  });
+});
+
+test.describe("versión", () => {
+  test("muestra versión semver y timestamp abajo a la izquierda", async ({ page }) => {
+    const pkg = JSON.parse(
+      await fs.readFile(path.join(__dirname, "..", "package.json"), "utf8")
+    );
+
+    const version = page.locator("#appVersion");
+    await expect(version).toBeVisible();
+
+    const text = (await version.textContent()).trim();
+    expect(text).toMatch(/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)? \d{8}_\d{6}$/);
+
+    const [semver, timestamp] = text.split(" ");
+    expect(semver).toBe(pkg.version);
+
+    // el timestamp debe ser una fecha UTC real (AAAAMMDD_HHMMSS) no futura
+    const date = new Date(
+      Date.UTC(
+        Number(timestamp.slice(0, 4)),
+        Number(timestamp.slice(4, 6)) - 1,
+        Number(timestamp.slice(6, 8)),
+        Number(timestamp.slice(9, 11)),
+        Number(timestamp.slice(11, 13)),
+        Number(timestamp.slice(13, 15))
+      )
+    );
+    const roundTrip =
+      `${date.getUTCFullYear()}` +
+      `${String(date.getUTCMonth() + 1).padStart(2, "0")}` +
+      `${String(date.getUTCDate()).padStart(2, "0")}_` +
+      `${String(date.getUTCHours()).padStart(2, "0")}` +
+      `${String(date.getUTCMinutes()).padStart(2, "0")}` +
+      `${String(date.getUTCSeconds()).padStart(2, "0")}`;
+    expect(roundTrip).toBe(timestamp);
+    expect(date.getTime()).toBeLessThanOrEqual(Date.now() + 60_000);
+
+    // posición: abajo a la izquierda, en letra chica
+    const box = await version.boundingBox();
+    const viewport = page.viewportSize();
+    expect(box.x).toBeLessThan(40);
+    expect(box.y + box.height).toBeGreaterThan(viewport.height - 40);
+
+    const style = await version.evaluate((el) => {
+      const s = getComputedStyle(el);
+      return { position: s.position, fontSize: parseFloat(s.fontSize) };
+    });
+    expect(style.position).toBe("fixed");
+    expect(style.fontSize).toBeLessThanOrEqual(12);
+  });
+
+  test("version.js está sincronizado con package.json", async () => {
+    const root = path.join(__dirname, "..");
+    const pkg = JSON.parse(await fs.readFile(path.join(root, "package.json"), "utf8"));
+    const js = await fs.readFile(path.join(root, "version.js"), "utf8");
+
+    const match = js.match(/version:\s*"([^"]+)"/);
+    expect(match, "version.js debe declarar CLEAN_VERSION").not.toBeNull();
+    expect(match[1]).toBe(pkg.version);
+    expect(js).toMatch(/timestamp:\s*"\d{8}_\d{6}"/);
   });
 });

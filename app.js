@@ -323,6 +323,23 @@ document.getElementById("importFile").addEventListener("change", event => {
 });
 
 // ---------------------------
+// Versión
+// ---------------------------
+
+(function renderVersion() {
+  const el = document.getElementById("appVersion");
+  if (!el) return;
+
+  const version = window.CLEAN_VERSION;
+  if (!version || !version.version || !version.timestamp) {
+    el.hidden = true;
+    return;
+  }
+
+  el.textContent = `${version.version} ${version.timestamp}`;
+})();
+
+// ---------------------------
 // MAIN
 // ---------------------------
 

@@ -13,6 +13,11 @@ body {
   padding: 10px;
 }
 
+/* deja aire para la versión fija abajo a la izquierda */
+.left {
+  padding-bottom: 30px;
+}
+
 table {
   width: 100%;
 }
@@ -76,4 +81,18 @@ button::before {
 button:hover::after,
 button:hover::before {
   opacity: 1;
+}
+
+/* versión de la app, abajo a la izquierda */
+.app-version {
+  position: fixed;
+  left: 10px;
+  bottom: 6px;
+  z-index: 10;
+
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  color: #666;
+
+  pointer-events: none;
 }

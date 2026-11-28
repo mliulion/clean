@@ -23,6 +23,29 @@ funcionen `crypto.subtle` y el cifrado del estado.
 - El estado se guarda cifrado (AES-GCM) en `sessionStorage` asociado a la clave
   ingresada; `Exportar`/`Importar` mueven solo las reglas en JSON.
 
+## Versión
+
+La app muestra `versión timestamp` en la esquina inferior izquierda, en letra chica:
+
+```
+0.2.0 20261128_030525
+```
+
+- `versión` sigue semver y es la de `package.json`.
+- `timestamp` es el momento en que se creó esa versión, en UTC (`AAAAMMDD_HHMMSS`).
+- La fuente que consume la app es `version.js`, generado por el script; no editarlo a mano.
+
+Para cortar una versión nueva:
+
+```sh
+npm run set-version -- 0.3.0
+```
+
+El script valida el semver, actualiza `package.json` y `package-lock.json`, y
+reescribe `version.js` con la fecha UTC del momento. `version.js` es un archivo
+estático más: no agrega build ni dependencias de runtime, así que Pages lo sirve
+igual que el resto.
+
 ## Tests
 
 ```sh
@@ -55,8 +78,10 @@ Agregar tests no cambia la forma de publicar el sitio:
 ## Estructura
 
 ```
-index.html        UI (tabla de reglas, entrada, salida)
+index.html        UI (tabla de reglas, entrada, salida, versión)
 app.js            reglas, reemplazo, cifrado y persistencia
+version.js        versión + timestamp (generado, no editar)
+scripts/set-version.mjs
 style.css         estilos
 tests/app.spec.js suite end-to-end
 playwright.config.js
