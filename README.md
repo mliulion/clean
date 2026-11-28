@@ -22,6 +22,9 @@ funcionen `crypto.subtle` y el cifrado del estado.
 - Las reglas se aplican en orden, de arriba hacia abajo.
 - El estado se guarda cifrado (AES-GCM) en `sessionStorage` asociado a la clave
   ingresada; `Exportar`/`Importar` mueven solo las reglas en JSON.
+- Cada textarea tiene dos iconos arriba a la derecha: **pegar** desde el portapapeles
+  (en la posición del cursor) y **copiar** su contenido. Requieren contexto seguro
+  (HTTPS o localhost), igual que el cifrado.
 
 ## Versión
 

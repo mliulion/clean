@@ -340,6 +340,76 @@ document.getElementById("importFile").addEventListener("change", event => {
 })();
 
 // ---------------------------
+// Portapapeles
+// ---------------------------
+
+function flashButton(button, message, timeout = 1200) {
+  const original = button.dataset.tooltip || "";
+
+  button.dataset.tooltip = message;
+  button.classList.add("is-done");
+
+  clearTimeout(button._flashTimer);
+  button._flashTimer = setTimeout(() => {
+    button.dataset.tooltip = original;
+    button.classList.remove("is-done");
+  }, timeout);
+}
+
+async function pasteInto(textarea, button) {
+  if (!navigator.clipboard || !navigator.clipboard.readText) {
+    flashButton(button, "Portapapeles no disponible");
+    return;
+  }
+
+  try {
+    const text = await navigator.clipboard.readText();
+
+    const start = textarea.selectionStart ?? textarea.value.length;
+    const end = textarea.selectionEnd ?? start;
+
+    textarea.setRangeText(text, start, end, "end");
+    // setRangeText no dispara "input": lo emitimos para recalcular la salida
+    textarea.dispatchEvent(new Event("input", { bubbles: true }));
+    textarea.focus();
+
+    flashButton(button, "Pegado");
+  } catch (error) {
+    console.warn("No se pudo leer el portapapeles:", error);
+    flashButton(button, "Permiso denegado");
+  }
+}
+
+async function copyFrom(textarea, button) {
+  if (!navigator.clipboard || !navigator.clipboard.writeText) {
+    flashButton(button, "Portapapeles no disponible");
+    return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(textarea.value);
+    flashButton(button, "¡Copiado!");
+  } catch (error) {
+    console.warn("No se pudo escribir en el portapapeles:", error);
+    flashButton(button, "Permiso denegado");
+  }
+}
+
+document.querySelectorAll(".textarea-wrap").forEach(wrap => {
+  const textarea = wrap.querySelector("textarea");
+
+  wrap.querySelectorAll(".icon-btn").forEach(button => {
+    button.addEventListener("click", () => {
+      if (button.dataset.action === "paste") {
+        pasteInto(textarea, button);
+      } else if (button.dataset.action === "copy") {
+        copyFrom(textarea, button);
+      }
+    });
+  });
+});
+
+// ---------------------------
 // MAIN
 // ---------------------------
 

@@ -242,3 +242,51 @@ test.describe("versión", () => {
     expect(js).toMatch(/timestamp:\s*"\d{8}_\d{6}"/);
   });
 });
+
+test.describe("portapapeles", () => {
+  test.use({ permissions: ["clipboard-read", "clipboard-write"] });
+
+  test("pega en la entrada y recalcula la salida", async ({ page }) => {
+    await setRule(page, 0, "Juan", "SUJETO_1");
+    await page.evaluate(() => navigator.clipboard.writeText("Juan"));
+
+    await page
+      .locator(".textarea-wrap")
+      .first()
+      .getByRole("button", { name: "Pegar en el texto de entrada" })
+      .click();
+
+    await expect(page.locator("#textarea_input")).toHaveValue("Juan");
+    await expect(page.locator("#textarea_output")).toHaveValue("SUJETO_1");
+  });
+
+  test("copia el contenido del textarea de salida", async ({ page }) => {
+    await setRule(page, 0, "a", "b");
+    await page.locator("#textarea_input").fill("a");
+    await expect(page.locator("#textarea_output")).toHaveValue("b");
+
+    await page
+      .locator(".textarea-wrap")
+      .nth(1)
+      .getByRole("button", { name: "Copiar el texto de salida" })
+      .click();
+
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("b");
+  });
+
+  test("cada textarea tiene pegar y copiar en la esquina superior derecha", async ({ page }) => {
+    const wraps = page.locator(".textarea-wrap");
+    await expect(wraps).toHaveCount(2);
+
+    for (let i = 0; i < 2; i++) {
+      const wrap = wraps.nth(i);
+      await expect(wrap.locator(".icon-btn")).toHaveCount(2);
+
+      const wrapBox = await wrap.boundingBox();
+      const toolsBox = await wrap.locator(".textarea-tools").boundingBox();
+
+      expect(toolsBox.x + toolsBox.width).toBeGreaterThan(wrapBox.x + wrapBox.width - 16);
+      expect(toolsBox.y).toBeLessThan(wrapBox.y + 16);
+    }
+  });
+});

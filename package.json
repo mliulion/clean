@@ -1,6 +1,6 @@
 {
   "name": "clean",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Herramienta estática para ofuscar texto aplicando reglas de reemplazo con expresiones regulares",
   "scripts": {

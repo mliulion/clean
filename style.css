@@ -29,8 +29,78 @@ input {
 
 textarea {
   width: 100%;
+}
+
+/* textarea con acciones en la esquina superior derecha */
+.textarea-wrap {
+  position: relative;
   height: 50%;
+}
+
+.textarea-wrap textarea {
+  height: calc(100% - 10px);
   margin-bottom: 10px;
+  box-sizing: border-box;
+  padding: 6px 58px 6px 6px;
+}
+
+.textarea-tools {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: flex;
+  gap: 2px;
+  opacity: 0.55;
+  transition: opacity 0.15s;
+}
+
+.textarea-wrap:focus-within .textarea-tools,
+.textarea-tools:hover {
+  opacity: 1;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid #d0d0d0;
+  border-radius: 4px;
+  background: #fff;
+  color: #555;
+  cursor: pointer;
+}
+
+.icon-btn:hover {
+  background: #f2f2f2;
+  color: #111;
+}
+
+.icon-btn.is-done {
+  border-color: #1a7f37;
+  color: #1a7f37;
+}
+
+/* tooltip debajo del icono, alineado a la derecha para no salirse */
+.icon-btn::after {
+  top: 125%;
+  bottom: auto;
+  left: auto;
+  right: 0;
+  transform: none;
+}
+
+.icon-btn::before {
+  top: 112%;
+  bottom: auto;
+  left: auto;
+  right: 7px;
+  transform: none;
+  border-top-color: transparent;
+  border-bottom-color: #333;
 }
 
 td:last-child {
