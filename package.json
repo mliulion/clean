@@ -1,0 +1,17 @@
+{
+  "name": "clean",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Herramienta estática para ofuscar texto aplicando reglas de reemplazo con expresiones regulares",
+  "scripts": {
+    "serve": "python3 -m http.server 8099",
+    "test": "playwright test",
+    "test:headed": "playwright test --headed"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
